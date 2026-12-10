@@ -428,7 +428,7 @@
       "blurb": "A battery icon charging, all in CSS — one of the earliest pages in the Collection." },
 
     { "id": "aviary-site", "mono": "AV", "enclosure": "workshop",
-      "title": "Aviary · the landing page", "short": "The web, kept under glass",
+      "title": "Aviary · the landing page", "short": "The web, without the clutter",
       "kind": "page", "status": "runs", "accent": "#0a84ff",
       "open": "files/Claude CoWork Enclosed/Zoo/Aviary.html",
       "home": "Claude CoWork Enclosed\\Zoo", "date": "2026-09-14", "kb": 72,

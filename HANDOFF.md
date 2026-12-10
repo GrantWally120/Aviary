@@ -1,5 +1,16 @@
 # Aviary — project handoff
 
+> **10 December 2026 (Claude; Grant asked, after the trailer work):** the line "The web, kept under glass" is now **"The web, without
+> the clutter"** everywhere Aviary says it: the landing page (`Aviary.html`, both headlines: the current look and the Legacy look), the
+> Collection card's short line (`src/Aviary/Library/catalog.json`, entry `aviary-site`), the Collection's own copy of the page
+> (`src/Aviary/Library/files/Claude CoWork Enclosed/Zoo/Aviary.html`, git-ignored, both headlines), and, at Grant's word ("just make
+> aviary on both drives say the new thing"), the same two Collection files inside the installed app (`publish/Aviary/Library/`) edited
+> in place: plain data the app reads at run time, no rebuild. So `publish/Aviary` now differs from `Backup/manifest-bp2.json` in exactly
+> `Library/catalog.json` and `Library/files/Claude CoWork Enclosed/Zoo/Aviary.html`; nothing else in it changed. All of it is the same
+> on the USB copy `F:\Zoo` (checked equal before and after). **Committed** on 10 December 2026 with Grant's yes ("commit it");
+> **not pushed** (needs his yes). The git-ignored and installed files above are not in Git; they changed on disk only. `tools/test/pub` (a test
+> copy) still has the old line. `tools/test/release-state-test.js` passes 21/21.
+
 > **BETA PREP 2 — made Saturday 21 November 2026 (Claude, for Grant; he asked for all of it in one message). READ FIRST.**
 > **STATE (21 November 2026, evening): APPROVED, INSTALLED, COMMITTED, PUSHED, AND THE USB COPY IS UPDATED.** Grant had asked: "I need
 > approval, and I need you to ask me what stuff it is that will be in there, so nothing goes wrong and no unwantedness that I did not read
