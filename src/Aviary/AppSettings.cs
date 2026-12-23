@@ -145,6 +145,12 @@ internal static class AppSettings
         ["permMicrophone"] = SitePermissions.Ask,
         ["permNotifications"] = SitePermissions.Ask,
         ["popups"] = "true",
+        // Beta Prep 3 - Wally Secure Enclave (Enclave.cs): on, like Shields, and the sites let through.
+        [Enclave.SettingKey] = "true",
+        [Enclave.BackgroundKey] = "true",
+        [Enclave.DownloadsKey] = "true",
+        [Enclave.CopiesKey] = "true",
+        [Enclave.AllowedKey] = "",
     };
 
     public static void Load()

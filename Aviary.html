@@ -1815,6 +1815,29 @@ const PHASES=[
         ]
       },
       {
+        code:"BP3", title:"Beta Prep 3", sub:"Wally Secure Enclave, built in", state:"done", when:"23 Dec 2026", version:"0.5.3",
+        unit:"changes",
+        blurb:"The third update on the way to Beta Build 1 — version 0.5.3, made on 23 December 2026. It replaces Beta "+
+              "Prep 2 as the build you run, and builds in Wally Secure Enclave, Grant’s own "+
+              "protector.",
+        notIn:"Accounts, Google sign-in, cloud sync, an installer, automatic updates and macOS. The app is still unsigned.",
+        desc:"The third update after Alpha Build 5, and the build Aviary now calls itself — version 0.5.3. Harmful sites and "+
+             "names made to look like a real one are stopped before they open, with the reason and a way past. Pages can no "+
+             "longer reach for your router unseen, downloads in disguise are held back, and a command hidden on your "+
+             "clipboard is taken off again. It all happens on your computer. It cannot catch everything, and it says so.",
+        bits:["Wally Secure Enclave built in ✓","Harmful sites stopped ✓","Look-alike names ✓","Home network out of reach ✓",
+              "Disguised downloads ✓","Copied commands ✓","390,000 known sites ✓"],
+        milestones:[
+          {n:"1", t:"Wally Secure Enclave, built in", when:"23 Dec", d:"Grant’s own protector, with a page in Settings. Shields is for ads and trackers; this is for sites trying to do harm. All of it is checked on your computer."},
+          {n:"2", t:"Harmful sites are stopped before they open", when:"23 Dec", d:"A listed site, or a name made to look like a well-known one, shows the reason in its place, with a way to open it anyway."},
+          {n:"3", t:"Pages cannot quietly reach into your home", when:"23 Dec", d:"Hidden requests to your router, your other devices or programs on your computer are refused, and the shield says so."},
+          {n:"4", t:"Downloads in disguise, and risky links", when:"23 Dec", d:"Aviary asks before saving a program dressed as a document, and refuses links that start a Windows tool."},
+          {n:"5", t:"Commands hidden on your clipboard", when:"23 Dec", d:"When a page copies a disguised command for you to paste into Windows, Aviary takes it off again and offers to put it back."},
+          {n:"6", t:"A list of harmful sites comes with Aviary", when:"23 Dec", d:"More than 390,000 sites reported for phishing, from the free Phishing.Database project. Nothing to download or set up."},
+          {n:"7", t:"A stopped page is not contacted at all", when:"23 Dec", d:"Cancelling a page used to let one request through, on Strict Shields too. Now a stopped site hears nothing."}
+        ]
+      },
+      {
         code:"BB1", title:"Beta Build 1", sub:"Testing 1", state:"todo",
         desc:"Alpha Build 5 again, but made properly. Same browser, finished: everything the alpha phase "+
              "built compiled into one installable app, polished until it stops reading as a build, with "+

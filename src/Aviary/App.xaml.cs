@@ -56,6 +56,9 @@ public partial class App : Application
         // they are ready before the first website asks for anything (FilterLists.cs, M3).
         FilterLists.Start();
 
+        // Beta Prep 3: and the list of harmful sites (Enclave.cs).
+        Enclave.Start();
+
         InitializeComponent();
     }
 
@@ -66,6 +69,7 @@ public partial class App : Application
         _window = new MainWindow();
         _window.Activate();
         Diagnostics.Mark("window-activated");
+        CopiedCommands.Start();   // Beta Prep 3
 
         // Aviary launched again while this one runs: that launch has ended itself and handed
         // over here (Program.cs).

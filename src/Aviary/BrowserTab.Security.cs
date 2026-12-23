@@ -5,6 +5,23 @@ namespace Aviary;
 internal sealed partial class BrowserTab
 {
     private CoreWebView2WebErrorStatus? _certificateFailureStatus;
+
+    /// <summary>
+    /// Beta Prep 3: when a link last turned out to be for another program (mail, an app, a Windows tool). The engine ends that
+    /// navigation as a broken page, opened or refused, and "This page didn't load" then covered the reason it was refused.
+    /// </summary>
+    private long _linkForAnotherProgramAt;
+
+    /// <summary>Also at the start of the navigation: a page that tries to start a program without a click is refused by the engine itself, which then raises nothing else.</summary>
+    private void NoteLinkForAnotherProgram(string uri)
+    {
+        int colon = uri.IndexOf(':');
+        if (colon > 0 && uri[..colon].ToLowerInvariant() is not ("http" or "https" or "file" or "ftp" or "about" or "data" or "blob" or "filesystem" or "javascript"
+            or "view-source" or "edge" or "chrome" or "chrome-error" or "devtools" or "extension" or "chrome-extension"))
+        {
+            _linkForAnotherProgramAt = System.Diagnostics.Stopwatch.GetTimestamp();
+        }
+    }
     private void AttachSecurity(CoreWebView2 core)
     {
         core.Settings.AreHostObjectsAllowed = false;
@@ -55,9 +72,29 @@ internal sealed partial class BrowserTab
         if (Records) Diagnostics.Browse("certificate-rejected", args.ErrorStatus.ToString(), new { tab = Id, url = args.RequestUri });
     }
 
-    private static void OnLaunchingExternalUriScheme(CoreWebView2 sender, CoreWebView2LaunchingExternalUriSchemeEventArgs args)
+    private void OnLaunchingExternalUriScheme(CoreWebView2 sender, CoreWebView2LaunchingExternalUriSchemeEventArgs args)
     {
+        _linkForAnotherProgramAt = System.Diagnostics.Stopwatch.GetTimestamp();
+
         // Clicking an app link retains the OS prompt; scripts cannot launch an external app.
-        if (!args.IsUserInitiated) args.Cancel = true;
+        if (!args.IsUserInitiated)
+        {
+            args.Cancel = true;
+            return;
+        }
+
+        // Beta Prep 3: a few kinds of link start a Windows tool or a script instead of an app, and exist on the web only
+        // to attack. Those are refused even when clicked, and the person is told; the OS prompt would not say what they are.
+        if (Enclave.CheckLink(args.Uri, Url) is { } stop)
+        {
+            args.Cancel = true;
+            Enclave.Count("link");
+            if (Records)
+            {
+                Diagnostics.Browse("link-stopped", args.Uri.Split(':')[0], new { tab = Id, scheme = args.Uri.Split(':')[0], page = Url });
+            }
+
+            EnclaveStopped?.Invoke(this, args.Uri, stop);
+        }
     }
 }

@@ -136,6 +136,8 @@
        compiled in and never edited — None for the same reason as the Library above. -->
   <ItemGroup>
     <None Update="Filters\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Beta Prep 3: Wally Secure Enclave's lists, compressed, with their notices (tools/enclave/lists.mjs). -->
+    <None Update="Enclave\Lists\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,25 @@
 # Aviary — project handoff
 
+> **BETA PREP 3 — Wednesday 23 December 2026 (Claude, for Grant: "do a proper integration to aviary"). READ FIRST.**
+> **STATE: INSTALLED ON 23 DECEMBER 2026 WITH GRANT'S YES ("Go"), THEN COMMITTED AND PUSHED WITH HIS YES ("Go ahead"); see `git log`.**
+> `publish/Aviary` is Beta Prep 3 (0.5.3) from
+> `.artifact/bp3-candidate-20261223-3`: all 633 files match `Backup/manifest-bp3.json`, publish-smoke 18/18 on the installed copy, and a
+> scratch profile used in 0.5.2 opened in it with its settings and history whole. **Rollback:** `.artifact/published-before-bp3-20261223`
+> (the folder it replaced) or `Backup/Aviary-BP2-local-win-x64.zip`. The USB copy still needs his yes by name.
+> The installed copy was built just before the commit, so its stamp reads 0.5.3+5fb6ccc; since then only notes and one code comment changed.
+> He **approved the new Privacy Policy section** ("Wally Secure Enclave") on 23 December
+> 2026; the Terms and the Copyright notice did not change.
+> **Newest review package:** `.artifact/bp3-candidate-20261223-3`, every test passed on it, and it is what is installed.
+> **Grant's rule:** Wally Secure Enclave is part of Aviary ("Just fully integrated into Aviary"). Aviary carries its own lists
+> (`src/Aviary/Enclave/Lists`, made by `tools/enclave/lists.mjs`), looks for no other program, and no text names one, the Privacy Policy
+> included. The security harness fails if either stops being true. The packages `bp3-candidate-20261223` and `-2` are an older design: do
+> not install them.
+> **What it is:** version **0.5.3**, `PrepNumber = 3`: Wally Secure Enclave, his own protector, built into
+> Aviary. Also a fix for something older: a page Aviary stopped, on Strict Shields too, was still sent one request. Everything about it,
+> with the measurements and what it cannot do: `docs/BETA-PREP-3-2026-12-23.md`.
+> **Going back:** `E:\Claude CoWork Enclosed\Backups\Aviary-source-2026-12-23-before-enclave-5fb6ccc.zip` is the source before it.
+> `src/Aviary/Enclave/Core` holds copies of the rules: edit the originals and run `node tools/enclave/sync.mjs`.
+
 > **10 December 2026 (Claude; Grant asked, after the trailer work):** the line "The web, kept under glass" is now **"The web, without
 > the clutter"** everywhere Aviary says it: the landing page (`Aviary.html`, both headlines: the current look and the Legacy look), the
 > Collection card's short line (`src/Aviary/Library/catalog.json`, entry `aviary-site`), the Collection's own copy of the page

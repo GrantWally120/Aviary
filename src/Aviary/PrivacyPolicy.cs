@@ -21,10 +21,10 @@ namespace Aviary;
 /// </summary>
 internal static class PrivacyPolicy
 {
-    public const string Revision = "21 November 2026";
+    public const string Revision = "23 December 2026";
 
     /// <summary>The Aviary version this policy was last read against, line by line. See THE RULE above.</summary>
-    public const string ReviewedForVersion = "0.5.2";
+    public const string ReviewedForVersion = "0.5.3";
 
     public const string Summary = "Your browsing data and optional Aviary improvement diagnostics are stored in your local profile. This build has no Aviary account, cloud sync or automatic diagnostic email service.";
     internal sealed record Section(string title, string[] paragraphs);
@@ -32,6 +32,7 @@ internal static class PrivacyPolicy
     /// <summary>Newest first. Each line: the day, the build, and what about the policy changed.</summary>
     public static readonly string[] Changes =
     {
+        "23 December 2026, Beta Prep 3 (0.5.3): new section, Wally Secure Enclave: addresses, download names and text a page copies are checked on this computer, and nothing about them is sent; where its lists come from; and where the sites you let through are kept.",
         "21 November 2026, Beta Prep 2 (0.5.2): the maker is named as Grant at Wally Studios. New: agreeing to the Terms of Use is recorded on this computer. New: the search bar on the Start Page, which follows the address bar's rules. Bird News now keeps each publisher's own short summary with its headline, has three topics that are off until switched on, and is described as fetching no pictures, which was always true. New: Quik keeps the last startup time with and without it on this computer. New: what websites may ask for can be blocked outright, and the answers you gave sites are described. New: skipping tracking redirects, and its limit.",
         "21 October 2026, Alpha Build 5 (0.5.0): the first policy.",
     };
@@ -73,6 +74,10 @@ internal static class PrivacyPolicy
         new("Protection and its limits", new[] {
             "Shields blocks matching ad and tracker requests and can hide matching elements. Link tracking protection blocks hyperlink audit pings while Shields is up. Skip tracking redirects goes straight to the address written in a link for a short list of known redirect pages, so the redirect page is not asked for; a link the browser engine has already started to open before Aviary sees it, such as one a website opens in a new tab, can still reach the redirect page first, and services that scan a link for danger are deliberately left alone. Standard prioritises compatibility; Strict also checks a site's own requests. Site exceptions, disabled lists, unsupported rule syntax and engine limitations can reduce coverage. Blocking cannot remove every advertisement or stop every form of tracking.",
             "HTTPS-Only prefers encrypted connections. Invalid or revoked certificates are cancelled and never offered as a reason to downgrade to HTTP. Requests to use your location, camera, microphone or notifications can each be set to ask, site by site, or to be blocked for every site; other website permission decisions remain subject to WebView2's controls; insecure non-loopback origins are denied and private decisions are not saved by Aviary's handler. No browser can guarantee safety from every malicious site, download or compromised device."
+        }),
+        new("Wally Secure Enclave", new[] {
+            "Wally Secure Enclave is on by default and can be switched off in Settings. It checks the addresses Aviary opens and the parts pages load, the names of files you download, and text a page copies to your clipboard, to stop fake sign-in pages, disguised files and hidden commands. All of this happens on this computer: nothing about what you open, download or copy is sent anywhere for these checks. Copied text is never saved, and text you copy in other programs is not read. If you turned on improvement diagnostics, the addresses that were stopped are among the blocking details it keeps.",
+            "The list of known phishing sites and the list of popular sites it uses come with Aviary and get newer with each version; Aviary does not download them itself. Sites you let through are saved in Aviary's settings until you take them back; those from a private window are kept in memory only and forgotten when the last private window closes. These checks cannot recognise every harmful site, file or command."
         }),
         new("Future Google sign-in, Bird or Birds, and reporting", new[] {
             "Google sign-in and a possible Bird or Birds account service are planned and are not implemented here. No Google account details are collected by an Aviary account system in this build. The service name is undecided.",

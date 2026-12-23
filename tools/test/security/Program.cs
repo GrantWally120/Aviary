@@ -28,6 +28,20 @@ if (args.FirstOrDefault() == "copyright")
     return;
 }
 
+// Beta Prep 3: speed, memory and false alarms with the real lists on this computer. Reads them only.
+if (args.FirstOrDefault() == "enclave-real")
+{
+    BetaPrep3Checks.Measure(args.ElementAtOrDefault(1));
+    return;
+}
+
+// "enclave-pause <BelowNormal|Normal> <whole|background|none>": how long reading the lists and tidying up hold everything else.
+if (args.FirstOrDefault() == "enclave-pause")
+{
+    BetaPrep3Checks.Pause(args[1], args[2]);
+    return;
+}
+
 // "write-legal": puts all three at the repository root, so they can never be typed by hand.
 if (args.FirstOrDefault() == "write-legal")
 {
@@ -194,6 +208,7 @@ await ScriptChecks.RunAsync(Check);
 await DownloadChecks.RunAsync(Check);
 await AccountChecks.RunAsync(Check);
 BetaPrep2Checks.Run(Check);
+BetaPrep3Checks.Run(Check);
 Check("Policy covers future separate sharing consent", PrivacyPolicy.Markdown().Contains("Local recording consent is not consent to send data."));
 Check("Policy discloses Microsoft services", PrivacyPolicy.Markdown().Contains("SmartScreen"));
 string policyPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../../PRIVACY.md"));

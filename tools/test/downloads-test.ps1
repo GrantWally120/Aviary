@@ -59,9 +59,13 @@ function PopoverOpen { (Tree) -match 'Clear downloads' }
 # its first opening took longer and the next checks read an empty list (the same build passed when idle).
 function OpenPopover {
     if (PopoverOpen) { return }
-    U -Id DownloadsButton | Out-Null
-    $d = (Get-Date).AddSeconds(4)
-    do { Start-Sleep -Milliseconds 300 } until ((PopoverOpen) -or (Get-Date) -gt $d)
+    # Twice (23 Dec): with the test window in front Aviary opens the list by itself, and a click in that same moment closes it.
+    foreach ($try in 1, 2) {
+        U -Id DownloadsButton | Out-Null
+        $d = (Get-Date).AddSeconds(4)
+        do { Start-Sleep -Milliseconds 300 } until ((PopoverOpen) -or (Get-Date) -gt $d)
+        if (PopoverOpen) { break }
+    }
     Start-Sleep -Milliseconds 300
 }
 function ClosePopover { if (PopoverOpen) { U -Id DownloadsButton | Out-Null; Start-Sleep -Milliseconds 700 } }
@@ -302,14 +306,19 @@ foreach ($rule in @('After one day', 'Manually')) {
 Launch "dls" ',"downloadHistory":"Upon successful download"'
 Page
 Get "#quick"
-Start-Sleep 2.5
+# Waited for, not timed: on a busy PC the file itself came later than a fixed 2.5 s.
+$d = (Get-Date).AddSeconds(15)
+while ((Size "quick.txt") -ne 20000 -and (Get-Date) -lt $d) { Start-Sleep -Milliseconds 300 }
+Start-Sleep 1
 Check "Upon successful download: gone as soon as it lands" (-not (Visible) -and (Size "quick.txt") -eq 20000) ("button " + (Visible) + ", file " + (Size "quick.txt"))
 Quit
 # When Aviary quits: there until Aviary closes, gone at the next launch.
 Launch "dlq" ',"downloadHistory":"When Aviary quits"'
 Page
 Get "#quick"
-Start-Sleep 2.5
+$d = (Get-Date).AddSeconds(15)
+while (((Size "quick.txt") -ne 20000 -or -not (Visible)) -and (Get-Date) -lt $d) { Start-Sleep -Milliseconds 300 }
+Start-Sleep 1
 Check "When Aviary quits: still listed while it runs" (Visible) ""
 Stop-Process -Id $script:pidv -Force; Start-Sleep 3   # a crash: the quit rule never ran...
 Launch "dlq" -Keep
@@ -335,7 +344,8 @@ else {
 node cdp.js nav $priv "http://127.0.0.1:8793/page" | Out-Null
 Start-Sleep 2
 node cdp.js click $priv "#quick" | Out-Null
-Start-Sleep 2.5
+$d = (Get-Date).AddSeconds(15)
+while ((Size "quick.txt") -ne 20000 -and (Get-Date) -lt $d) { Start-Sleep -Milliseconds 300 }
 Check "the file itself is kept" ((Size "quick.txt") -eq 20000) (Size "quick.txt")
 $json = Get-Content "profiles\dlp\downloads.json" -Raw -ErrorAction SilentlyContinue
 Check "downloads.json never hears of it" (-not $json -or $json -notmatch 'quick') $json
@@ -432,13 +442,17 @@ public class SaveWin { delegate bool EP(IntPtr h, IntPtr l);
   public static void CloseFirst(string title) { var l = All(title); if (l.Count > 0) PostMessage(l[0], 0x10, IntPtr.Zero, IntPtr.Zero); } }
 '@ -ErrorAction SilentlyContinue
 function SaveWindows { @([SaveWin]::All("Save As")).Count }
+# Until one is there, up to 12 s (23 Dec): Windows starts a program of its own for it, and the fixed 2 to 2.5 s before was too
+# short on a busy PC, for 0.5.2 and 0.5.3 alike. Then a moment more, so a second window that should not come has time to.
+function WaitSaveWindow { $t0 = Get-Date; while ((SaveWindows) -eq 0 -and ((Get-Date) - $t0).TotalSeconds -lt 12) { Start-Sleep -Milliseconds 200 }
+    "  (it took " + [math]::Round(((Get-Date) - $t0).TotalSeconds, 1) + " s)"; Start-Sleep 1 }
 
 if (-not $PickerOnly) {
 "`n12. Ask where to save each file (stage 2) - asked before, Cancel leaves nothing"
 Launch "dla" ',"askDownload":"true"'
 Page
 Get "#quick"
-Start-Sleep 2.5
+WaitSaveWindow
 Check "a Save window comes up before the download begins" ((SaveWindows) -eq 1) (SaveWindows)
 Check "and nothing is listed while it waits" (-not (Visible)) (Visible)
 [SaveWin]::CloseFirst("Save As"); Start-Sleep 1.5
@@ -450,17 +464,19 @@ Check "Cancel: no file - not even the engine's temporary one" (@(Get-ChildItem $
 $pages = (node cdp.js list) -join "`n"
 U -Id NewTabButton | Out-Null; Start-Sleep 1.5
 $tabB = (node cdp.js list | ForEach-Object { $_.Substring(7, 8) } | Where-Object { $pages -notmatch $_ } | Select-Object -First 1)
-node cdp.js nav $tabB "http://127.0.0.1:8793/page?b" | Out-Null; Start-Sleep 1.5
+node cdp.js nav $tabB "http://127.0.0.1:8793/page?b" | Out-Null
+$d = (Get-Date).AddSeconds(12); while (((node cdp.js list) -join "`n") -notmatch '/page\?b' -and (Get-Date) -lt $d) { Start-Sleep -Milliseconds 300 }
+Start-Sleep 1.5
 $tabA = (node cdp.js list | Where-Object { $_ -match '/page$' } | Select-Object -First 1).Substring(7, 8)
 node cdp.js click $tabA "#quick" | Out-Null
 node cdp.js click $tabB "#program" | Out-Null
-Start-Sleep 2.5
+WaitSaveWindow
 Check "two downloads at once: ONE Save window" ((SaveWindows) -eq 1) (SaveWindows)
-[SaveWin]::CloseFirst("Save As"); Start-Sleep 2
+[SaveWin]::CloseFirst("Save As"); Start-Sleep -Milliseconds 700; WaitSaveWindow
 Check "then the second, once the first is answered" ((SaveWindows) -eq 1) (SaveWindows)
 [SaveWin]::CloseFirst("Save As"); Start-Sleep 1.5
 Check "and both were asked" ((Events 'download-save-as').Count -eq 3) (Events 'download-save-as').Count
-node cdp.js nav $tabA "http://127.0.0.1:8793/file?name=README&size=1000&rate=100000" | Out-Null; Start-Sleep 2.5
+node cdp.js nav $tabA "http://127.0.0.1:8793/file?name=README&size=1000&rate=100000" | Out-Null; WaitSaveWindow
 Check "a file with no extension still gets its Save window" ((SaveWindows) -eq 1) (SaveWindows)
 [SaveWin]::CloseFirst("Save As"); Start-Sleep 1
 Quit

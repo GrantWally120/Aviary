@@ -14,3 +14,6 @@
 # normalised, so the copy in git is the unmodified file its licence note says it is.
 src/Aviary/Filters/*.txt -text
 src/Aviary/Filters/README.txt text
+
+# Wally Secure Enclave's lists: compressed, and lists.json holds their hashes.
+src/Aviary/Enclave/Lists/*.gz binary

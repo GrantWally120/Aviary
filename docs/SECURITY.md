@@ -1,5 +1,11 @@
 # Privacy and security before accounts
 
+**Added 23 December 2026 (Beta Prep 3):** Wally Secure Enclave is built in: harmful and look-alike sites, requests into the home network,
+disguised downloads, links that start Windows tools and copied commands. Rules, limits and tests: [BETA-PREP-3-2026-12-23.md](BETA-PREP-3-2026-12-23.md).
+It contacts no new address. A page Aviary stops is no longer sent for at all, on Strict Shields as well.
+
+---
+
 21 October 2026. This is an AB5 follow-up; 0.5.0 and 16/16 remain unchanged.
 Google sign-in, Bird/Birds, cloud sync and diagnostic email are not implemented.
 

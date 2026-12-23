@@ -35,19 +35,19 @@ check('all sixteen AB5 milestones are dated', () => {
   assert.equal(ab5.milestones.length, 16);
   assert.ok(ab5.milestones.every(m => m.when));
 });
-// Beta Prep 2 (21 Nov 2026) is the current build, so it is what the landing page's hero, What's new and badge follow.
-// Beta Prep 1 (25 Oct 2026) stays before it, finished.
+// Beta Prep 3 (23 Dec 2026) is the current build, so it is what the landing page's hero, What's new and badge follow.
+// Beta Prep 1 (25 Oct 2026) and Beta Prep 2 (21 Nov 2026) stay before it, finished.
 const bp1 = phases.flatMap(p => p.builds).find(b => b.code === 'BP1');
 const bp2 = phases.flatMap(p => p.builds).find(b => b.code === 'BP2');
-check('Beta Prep 2 is the current build on the landing page, after a finished Beta Prep 1', () => {
-  assert.equal(current(phases), 'BP2');
-  assert.equal(bp1.state, 'done');
-  assert.equal(bp2.state, 'done');
-  assert.deepEqual(Array.from(phases[1].builds, b => b.code), ['BP1', 'BP2', 'BB1', 'BB2']);
+const bp3 = phases.flatMap(p => p.builds).find(b => b.code === 'BP3');
+check('Beta Prep 3 is the current build on the landing page, after a finished Beta Prep 1 and 2', () => {
+  assert.equal(current(phases), 'BP3');
+  for (const b of [bp1, bp2, bp3]) assert.equal(b.state, 'done');
+  assert.deepEqual(Array.from(phases[1].builds, b => b.code), ['BP1', 'BP2', 'BP3', 'BB1', 'BB2']);
 });
 check('alpha card initially selects the completed AB5', () => assert.equal(selected(phases[0]), 'AB5'));
 check('Beta Build 1 and 2 remain planned', () => assert.ok(phases[1].builds.filter(b => !b.code.startsWith('BP')).every(b => b.state === 'todo')));
-check('the beta card initially selects the current build, Beta Prep 2', () => assert.equal(selected(phases[1]), 'BP2'));
+check('the beta card initially selects the current build, Beta Prep 3', () => assert.equal(selected(phases[1]), 'BP3'));
 check('a later active build takes precedence', () => {
   const future = JSON.parse(JSON.stringify(phases));
   future[1].builds.find(b => b.code === 'BB1').state = 'active';
@@ -55,8 +55,8 @@ check('a later active build takes precedence', () => {
 });
 check('a later prep takes over as the current build', () => {
   const future = JSON.parse(JSON.stringify(phases));
-  future[1].builds.splice(2, 0, {code:'BP3', title:'Beta Prep 3', state:'done', when:'1 Dec 2026', bits:[]});
-  assert.equal(current(future), 'BP3');
+  future[1].builds.splice(3, 0, {code:'BP4', title:'Beta Prep 4', state:'done', when:'1 Feb 2027', bits:[]});
+  assert.equal(current(future), 'BP4');
 });
 check('M9 appears with its date in the actual Updates data', () => {
   assert.match(internal, /\{n:'M9', t:'Getting ready for Beta Build 1', when:'21 Oct'/);
@@ -68,10 +68,49 @@ const updates = vm.runInNewContext(updatesSource + '\nUPDATES');
 const ab5Entry = updates.find(u => u.phase === 5 && !u.prep);
 const prep1Entry = updates.find(u => u.phase === 5 && u.prep === 1);
 const prep2Entry = updates.find(u => u.phase === 5 && u.prep === 2);
+const prep3Entry = updates.find(u => u.phase === 5 && u.prep === 3);
 const version = buildInfo.match(/public const string Version = "([^"]+)";/)[1];
-check('Beta Prep 2 is the current build: its own entry after Beta Prep 1, name, code and version', () => {
-  assert.equal(constant('PrepNumber'), 2);
-  assert.equal(version, '0.5.2');
+check('Beta Prep 3 is the current build: its own entry after Beta Prep 2, name, code and version', () => {
+  assert.equal(constant('PrepNumber'), 3);
+  assert.equal(version, '0.5.3');
+  assert.ok(prep3Entry, 'no Updates entry with prep:3');
+  assert.equal(updates.indexOf(prep3Entry), updates.indexOf(prep2Entry) + 1);
+  assert.equal(prep3Entry.when, '23 Dec 2026');
+  assert.ok(prep3Entry.short && prep3Entry.summary && prep3Entry.notes.length >= 5);
+});
+check('Beta Prep 3 opens like the builds before it: seven changes, each dated 23 Dec and explained', () => {
+  const items = prep3Entry.milestones;
+  assert.equal(prep3Entry.unit, 'changes');
+  assert.equal(items.length, 7);
+  for (const m of items) {
+    assert.ok(m.n && m.t && m.d, 'every change has a label, a title and a description');
+    assert.equal(m.when, '23 Dec');
+    assert.ok(m.d.length > 120, m.t + ' needs a real description');
+  }
+  const headings = prep3Entry.notes.map(g => g.h);
+  assert.equal(headings[0], 'About this update — 23 December 2026');
+  assert.equal(headings[headings.length - 1], 'Not in this update');
+  for (const h of headings.slice(0, -1)) assert.match(h, / — 23 December 2026$/);
+});
+check('the landing page tells the same Beta Prep 3 story as the app: version, day, and the seven changes with the app\'s titles and dates', () => {
+  assert.equal(bp3.version, version);
+  assert.equal(bp3.when, prep3Entry.when);
+  assert.equal(bp3.unit, 'changes');
+  assert.equal(bp3.milestones.length, prep3Entry.milestones.length);
+  bp3.milestones.forEach((m, i) => {
+    const a = prep3Entry.milestones[i];
+    assert.equal(m.n, a.n);
+    assert.equal(m.t, a.t);
+    assert.equal(m.when, a.when);
+    assert.ok(m.d.length > 60 && m.d.length < a.d.length, m.t + ': the landing line is a short version of the app\'s account');
+  });
+  assert.ok(bp3.blurb && bp3.notIn && bp3.desc && bp3.bits.length >= 6);
+});
+check('the Wally Secure Enclave page never calls a site safe, secure, protected or clean, here or on the landing page', () => {
+  const words = JSON.stringify(prep3Entry) + JSON.stringify(bp3);
+  assert.ok(!/\b(safe|secure|protected|clean)\b/i.test(words.replace(/Wally Secure Enclave/g, '').replace(/Safety Check/g, '')));
+});
+check('Beta Prep 2 is left whole under Earlier builds: its own entry after Beta Prep 1', () => {
   assert.ok(prep2Entry, 'no Updates entry with prep:2');
   assert.equal(updates.indexOf(prep2Entry), updates.indexOf(prep1Entry) + 1);
   assert.equal(prep2Entry.when, '21 Nov 2026');
@@ -92,7 +131,7 @@ check('Beta Prep 2 opens like the builds before it: nine changes, each dated 21 
   for (const h of headings.slice(0, -1)) assert.match(h, / — 21 November 2026$/);
 });
 check('the landing page tells the same Beta Prep 2 story as the app: version, day, and the nine changes with the app\'s titles and dates', () => {
-  assert.equal(bp2.version, version);
+  assert.equal(bp2.version, '0.5.2');
   assert.equal(bp2.when, prep2Entry.when);
   assert.equal(bp2.unit, 'changes');
   assert.equal(bp2.milestones.length, prep2Entry.milestones.length);

@@ -869,6 +869,7 @@ public sealed partial class MainWindow : Window
         tab.NavigationStarted += ClearNotice;
         tab.PageGone += OnPageGone;
         WireShields(tab);
+        WireEnclave(tab);
         tab.BlankTabRequested = OpenBlankTabAsync;
         tab.AskWhereToSave = AskWhereToSaveAsync;
     }
@@ -3342,6 +3343,12 @@ public sealed partial class MainWindow : Window
                     UpdateShieldsButton();
                     break;
 
+                case Enclave.SettingKey:
+                    // Off lets go of the lists; on reads them again.
+                    Diagnostics.Shields("enclave", new { on = value.ValueKind == JsonValueKind.True });
+                    Enclave.Start();
+                    break;
+
                 case "blockMode":
                     Diagnostics.Shields("mode", new { mode = value.GetString() });
                     UpdateShieldsButton();
@@ -3962,6 +3969,31 @@ public sealed partial class MainWindow : Window
                     await PushShieldsSitesAsync(page);
                     break;
 
+                // Beta Prep 3 - Settings → Wally Secure Enclave.
+                case "enclaveStatus":
+                    PushEnclave(page);
+                    break;
+
+                case "enclaveStopAllowing":
+                    if (!string.IsNullOrWhiteSpace(arg))
+                    {
+                        Enclave.StopAllowing(arg);
+                        AfterEnclaveChange();
+                    }
+
+                    break;
+
+                case "enclaveStopAllowingAll":
+                    if (Enclave.AllowedSites.Count > 0
+                        && await ConfirmAsync("Check every site again?",
+                            "Sites you let through go back to being checked like any other. Nothing else is cleared.", "Check them"))
+                    {
+                        Enclave.StopAllowingAll();
+                        AfterEnclaveChange();
+                    }
+
+                    break;
+
                 case "shieldsSiteUp":
                     if (!string.IsNullOrWhiteSpace(arg))
                     {
@@ -4524,6 +4556,7 @@ public sealed partial class MainWindow : Window
             // M6 stage 3: and so do the zooms set in private windows.
             SiteZoom.ForgetPrivate();
             Shields.ForgetPrivate();
+            Enclave.ForgetPrivate();
             BrowserTab.ForgetPrivatePrivacyChoices();
         }
 

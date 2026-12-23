@@ -29,5 +29,8 @@
     <!-- Beta Prep 2: skipping tracking redirects, and the legal texts with the record of agreeing to them. -->
     <Compile Include="../../../src/Aviary/BounceTracking.cs" Link="BounceTracking.cs" />
     <Compile Include="../../../src/Aviary/LegalTexts.cs" Link="LegalTexts.cs" />
+    <!-- Beta Prep 3: Wally Secure Enclave, and the copies of its own source it asks. -->
+    <Compile Include="../../../src/Aviary/Enclave.cs" Link="Enclave.cs" />
+    <Compile Include="../../../src/Aviary/Enclave/Core/*.cs" LinkBase="EnclaveCore" />
   </ItemGroup>
 </Project>

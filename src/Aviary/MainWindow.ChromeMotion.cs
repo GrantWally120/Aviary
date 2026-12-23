@@ -114,6 +114,7 @@ public sealed partial class MainWindow
     /// </summary>
     private void InitialiseActivationDim()
     {
+        Closed += (_, _) => { if (ReferenceEquals(_lastInFront, this)) { _lastInFront = null; } };
         Activated += (_, e) =>
         {
             bool inactive = e.WindowActivationState == WindowActivationState.Deactivated;
@@ -121,6 +122,7 @@ public sealed partial class MainWindow
 
             if (!inactive)
             {
+                _lastInFront = this;
                 DimChrome(false);
                 return;
             }

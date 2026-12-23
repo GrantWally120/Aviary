@@ -14,6 +14,7 @@ internal static class BuildInfo { public const string Version = "0.5.0"; }
 internal static class AppPaths
 {
     public static string Root = Path.Combine(Path.GetTempPath(), "aviary-security-" + Guid.NewGuid().ToString("N"));
+    public static bool IsScratchProfile => true;
     public static string Of(string name) => Path.Combine(Root, name);
 }
 internal static class AppSettings

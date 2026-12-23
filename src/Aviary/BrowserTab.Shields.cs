@@ -141,6 +141,8 @@ internal sealed partial class BrowserTab
         Shields.Changed -= OnShieldsChanged;
         BlockedChanged = null;
         SiteBlocked = null;
+        EnclaveStopped = null;
+        AskAboutDownload = null;
     }
 
     /// <summary>A new engine (the first load, or an update) — raised off the UI thread.</summary>
@@ -331,6 +333,7 @@ internal sealed partial class BrowserTab
                 && engine.MatchPage(uri) is { Blocked: true } verdict)
             {
                 args.Cancel = true;
+                _cancelledPage = DocumentKey(uri);   // and its request, which the engine sends all the same
                 if (Records)
                 {
                     Diagnostics.Blocked(Id, uri, verdict.Rule ?? "?", "Page", Url, verdict.List);

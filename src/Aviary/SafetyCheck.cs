@@ -44,6 +44,7 @@ internal static class SafetyCheck
     private const string AreaWebsites = "Websites";
     private const string AreaDownloads = "Downloads";
     private const string AreaData = "Your data";
+    private const string AreaEnclave = Enclave.Name;
 
     /// <summary>The only settings a Safety Check fix may change — each to its safer value.</summary>
     public static readonly IReadOnlyDictionary<string, string> Fixable = new Dictionary<string, string>
@@ -61,6 +62,11 @@ internal static class SafetyCheck
         ["blockLinkPings"] = "true",
         ["popups"] = "true",
         [BounceTracking.SettingKey] = "true",
+        // Beta Prep 3.
+        [Enclave.SettingKey] = "true",
+        [Enclave.BackgroundKey] = "true",
+        [Enclave.DownloadsKey] = "true",
+        [Enclave.CopiesKey] = "true",
     };
 
     public static List<Finding> Run()
@@ -126,6 +132,41 @@ internal static class SafetyCheck
                 found.Add(new("listsAuto", "tip", "The filter lists are not kept up to date on their own",
                     "They stay as they are until you press Update now. Daily or Weekly fetches the newest copies from the people who publish them - the same file for everyone, with nothing about you sent.",
                     "Open Shields", null, null, "shields") { Area = AreaShields });
+            }
+        }
+
+        // ── Wally Secure Enclave (Beta Prep 3) ──
+        Switch(found, AreaEnclave, Enclave.SettingKey, "Harmful sites are stopped before they open",
+            "Harmful sites are not stopped",
+            "Fake sign-in pages and names made to look like a real one open like any other page.",
+            "Stop them");
+        if (Enclave.On)
+        {
+            Switch(found, AreaEnclave, Enclave.BackgroundKey, "Pages are stopped from reaching for devices at home, or loading from listed sites",
+                "Pages can reach for devices at home",
+                "A page can quietly talk to your router and other devices on your network, and load parts from harmful sites.",
+                "Stop them");
+            Switch(found, AreaEnclave, Enclave.DownloadsKey, "Disguised downloads are held back",
+                "Disguised downloads are saved without a question",
+                "A program can be named to look like a document.",
+                "Hold them back");
+            Switch(found, AreaEnclave, Enclave.CopiesKey, "Commands hidden on your clipboard are taken off",
+                "Pages can hide a command on your clipboard",
+                "Fake “I am not a robot” pages do it, then ask you to paste it into Windows.",
+                "Take them off");
+            if (Enclave.HarmfulSitesKnown == 0)
+            {
+                found.Add(new("enclaveLists", "tip", "The list of harmful sites could not be read",
+                    "The other checks are working. The list comes with Aviary, so putting a fresh copy of Aviary in place brings it back.",
+                    "Read more", null, null, "enclave") { Area = AreaEnclave });
+            }
+
+            int through = Enclave.AllowedSites.Count;
+            if (through > 0)
+            {
+                found.Add(new("enclaveAllowed", "info", through == 1 ? "1 site is not checked" : through + " sites are not checked",
+                    "You let these through yourself, after a warning. Worth a look now and then.",
+                    "Review them", null, null, "enclave") { Area = AreaEnclave });
             }
         }
 

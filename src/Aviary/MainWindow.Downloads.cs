@@ -80,11 +80,9 @@ public sealed partial class MainWindow
 
     // ── a download starts ─────────────────────────────────────────────────────
 
-    private void OnDownloadStarted(BrowserTab tab, CoreWebView2DownloadOperation operation)
+    /// <summary>Also for a download that was held back and not saved (Beta Prep 3): its tab has nothing to show either.</summary>
+    private void LeaveDownloadOnlyTab(BrowserTab tab)
     {
-        Downloads.Start(operation, _private, tab.Id);
-        UpdateDownloadsButton(arriving: true);
-
         // A tab opened only to fetch this (target="_blank", or "Download again") has nothing to
         // show now that it turned out to be a download: it goes, as it does in Chrome. Never the
         // window's only tab. Enqueued, because the engine is still inside its own event.
@@ -105,6 +103,14 @@ public sealed partial class MainWindow
                 }
             });
         }
+    }
+
+    private void OnDownloadStarted(BrowserTab tab, CoreWebView2DownloadOperation operation)
+    {
+        Downloads.Start(operation, _private, tab.Id);
+        UpdateDownloadsButton(arriving: true);
+
+        LeaveDownloadOnlyTab(tab);
 
         // Safari opens the list when a download starts — but never more than once every four
         // seconds (a page firing five downloads must not strobe it), never over a menu that is

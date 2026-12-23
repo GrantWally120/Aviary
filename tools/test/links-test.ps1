@@ -40,7 +40,10 @@ function Launch([string]$name, [string]$extra = "") {
     $seed = '{"improvementCollection":"true","startNews":"false","listsAutoUpdate":"Off","downloadDir":' + (ConvertTo-Json $script:files) + $extra + '}'
     & .\launch-quiet.ps1 -Profile $name -Fresh -Port $Port -SettingsJson $seed -Exe $Exe | Out-Null
     $script:pidv = [int](Get-Content pid.txt)
-    Start-Sleep 4
+    # Until the last tab of the launch is there, up to 25 s (23 Dec): on a busy PC a fixed 4 s was over before the first one.
+    $want = 1 + [int]($extra -match 'pinnedTabs'); $until = (Get-Date).AddSeconds(25)
+    while (@(Events '"name":"tab-open"').Count -lt $want -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 300 }
+    Start-Sleep 3
 }
 function Quit { Stop-Process -Id $script:pidv -Force -ErrorAction SilentlyContinue; Start-Sleep 3 }
 function Page([string]$tab = "#0") { node cdp.js nav $tab "http://127.0.0.1:8795/links" | Out-Null; Start-Sleep 1.5 }

@@ -7,6 +7,7 @@ $required = @(
     'hostfxr.dll','coreclr.dll','Microsoft.ui.xaml.dll','Microsoft.Web.WebView2.Core.dll','WebView2Loader.dll',
     'Assets\Aviary.ico','Assets\Aviary-Glass.ico','Assets\Quik\loading.mp4',
     'Filters\easylist.txt','Filters\easyprivacy.txt','Filters\fanboy-cookiemonster.txt','Filters\fanboy-social.txt','Filters\README.txt',
+    'Enclave\Lists\lists.json','Enclave\Lists\phishing-database.txt.gz','Enclave\Lists\popular-sites.txt.gz','Enclave\Lists\LICENSE-phishing-database.txt','Enclave\Lists\README.txt',
     'Library\index.html','Library\catalog.json','README.txt'
 )
 foreach ($relative in $required) {

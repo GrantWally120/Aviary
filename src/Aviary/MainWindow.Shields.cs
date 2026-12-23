@@ -62,7 +62,8 @@ public sealed partial class MainWindow
         ShieldSlash.Visibility = off ? Visibility.Visible : Visibility.Collapsed;
         ShieldGlyph.Opacity = off ? 0.55 : 1;
 
-        int count = applies && !off ? tab!.BlockedOnPage : 0;
+        int harmful = applies ? tab!.EnclaveOnPage : 0;
+        int count = (applies && !off ? tab!.BlockedOnPage : 0) + harmful;
         bool badge = !string.Equals(AppSettings.Get("shieldBadge"), "false", StringComparison.OrdinalIgnoreCase);
         ShieldCount.Visibility = count > 0 && badge ? Visibility.Visible : Visibility.Collapsed;
         ShieldCountText.Text = count > 99 ? "99+" : count.ToString(CultureInfo.InvariantCulture);
@@ -71,8 +72,13 @@ public sealed partial class MainWindow
         string tip = !Shields.Enabled ? "Shields: blocking is off everywhere"
             : !applies ? "Shields"
             : tab!.ShieldsDown ? "Shields are down for " + Shields.SiteOf(tab.PageHost)
-            : count == 0 ? "Shields: nothing blocked on this page"
-            : "Shields: " + count + (count == 1 ? " ad or tracker" : " ads and trackers") + " blocked on this page";
+            : count == harmful ? "Shields: no ads or trackers blocked on this page"
+            : "Shields: " + (count - harmful) + (count - harmful == 1 ? " ad or tracker" : " ads and trackers") + " blocked on this page";
+        if (harmful > 0)
+        {
+            tip += "\nWally Secure Enclave: " + harmful + (harmful == 1 ? " request" : " requests") + " stopped";
+        }
+
         ToolTipService.SetToolTip(ShieldsButton, tip);
     }
 
@@ -332,6 +338,13 @@ public sealed partial class MainWindow
                 });
             }
 
+            panel.Children.Add(new Border { Height = 1, Background = hairline });
+        }
+
+        // Beta Prep 3: what Wally Secure Enclave did here, only when it did something.
+        if (applies && EnclaveRows(tab!, label, secondary, accent) is { } enclave)
+        {
+            panel.Children.Add(enclave);
             panel.Children.Add(new Border { Height = 1, Background = hairline });
         }
 

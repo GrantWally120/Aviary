@@ -1,6 +1,6 @@
 # Aviary Privacy Policy
 
-Revision: 21 November 2026
+Revision: 23 December 2026
 
 Your browsing data and optional Aviary improvement diagnostics are stored in your local profile. This build has no Aviary account, cloud sync or automatic diagnostic email service.
 
@@ -58,6 +58,12 @@ Shields blocks matching ad and tracker requests and can hide matching elements. 
 
 HTTPS-Only prefers encrypted connections. Invalid or revoked certificates are cancelled and never offered as a reason to downgrade to HTTP. Requests to use your location, camera, microphone or notifications can each be set to ask, site by site, or to be blocked for every site; other website permission decisions remain subject to WebView2's controls; insecure non-loopback origins are denied and private decisions are not saved by Aviary's handler. No browser can guarantee safety from every malicious site, download or compromised device.
 
+## Wally Secure Enclave
+
+Wally Secure Enclave is on by default and can be switched off in Settings. It checks the addresses Aviary opens and the parts pages load, the names of files you download, and text a page copies to your clipboard, to stop fake sign-in pages, disguised files and hidden commands. All of this happens on this computer: nothing about what you open, download or copy is sent anywhere for these checks. Copied text is never saved, and text you copy in other programs is not read. If you turned on improvement diagnostics, the addresses that were stopped are among the blocking details it keeps.
+
+The list of known phishing sites and the list of popular sites it uses come with Aviary and get newer with each version; Aviary does not download them itself. Sites you let through are saved in Aviary's settings until you take them back; those from a private window are kept in memory only and forgotten when the last private window closes. These checks cannot recognise every harmful site, file or command.
+
 ## Future Google sign-in, Bird or Birds, and reporting
 
 Google sign-in and a possible Bird or Birds account service are planned and are not implemented here. No Google account details are collected by an Aviary account system in this build. The service name is undecided.
@@ -66,10 +72,10 @@ Signing in must not automatically authorise uploading local diagnostics. Before 
 
 ## How this policy is kept up to date
 
-Every build of Aviary is read against this policy before it is released. When a build starts to store or send something it did not before, the policy is changed in the same build, its revision date changes, and the Start Page says so once. This revision was read against Aviary 0.5.2.
+Every build of Aviary is read against this policy before it is released. When a build starts to store or send something it did not before, the policy is changed in the same build, its revision date changes, and the Start Page says so once. This revision was read against Aviary 0.5.3.
 
-What changed, newest first: 21 November 2026, Beta Prep 2 (0.5.2): the maker is named as Grant at Wally Studios. New: agreeing to the Terms of Use is recorded on this computer. New: the search bar on the Start Page, which follows the address bar's rules. Bird News now keeps each publisher's own short summary with its headline, has three topics that are off until switched on, and is described as fetching no pictures, which was always true. New: Quik keeps the last startup time with and without it on this computer. New: what websites may ask for can be blocked outright, and the answers you gave sites are described. New: skipping tracking redirects, and its limit. 21 October 2026, Alpha Build 5 (0.5.0): the first policy.
+What changed, newest first: 23 December 2026, Beta Prep 3 (0.5.3): new section, Wally Secure Enclave: addresses, download names and text a page copies are checked on this computer, and nothing about them is sent; where its lists come from; and where the sites you let through are kept. 21 November 2026, Beta Prep 2 (0.5.2): the maker is named as Grant at Wally Studios. New: agreeing to the Terms of Use is recorded on this computer. New: the search bar on the Start Page, which follows the address bar's rules. Bird News now keeps each publisher's own short summary with its headline, has three topics that are off until switched on, and is described as fetching no pictures, which was always true. New: Quik keeps the last startup time with and without it on this computer. New: what websites may ask for can be blocked outright, and the answers you gave sites are described. New: skipping tracking redirects, and its limit. 21 October 2026, Alpha Build 5 (0.5.0): the first policy.
 
 ## Policy changes
 
-This policy is available offline in Settings → Privacy Policy and Settings → Legal, on the screen where the Terms of Use are agreed to, and from Privacy and security and About Aviary. Its revision is 21 November 2026. A future change that sends local information elsewhere requires a revised notice and separate consent before sending.
+This policy is available offline in Settings → Privacy Policy and Settings → Legal, on the screen where the Terms of Use are agreed to, and from Privacy and security and About Aviary. Its revision is 23 December 2026. A future change that sends local information elsewhere requires a revised notice and separate consent before sending.

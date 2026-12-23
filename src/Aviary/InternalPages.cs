@@ -723,6 +723,7 @@ var ICON = {
   content:'<svg viewBox="0 0 16 16" fill="none"><rect x="2.2" y="3" width="11.6" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 6.2h11.6" stroke="currentColor" stroke-width="1.4"/></svg>',
   privacy:'<svg viewBox="0 0 16 16" fill="none"><rect x="3.4" y="7" width="9.2" height="6.6" rx="1.6" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.4"/></svg>',
   shields:'<svg viewBox="0 0 16 16" fill="none"><path d="M8 1.8 3.2 3.8v3.9c0 3 2 5.6 4.8 6.4 2.8-.8 4.8-3.4 4.8-6.4V3.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m5.9 8.1 1.5 1.5 2.8-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  enclave:'<svg viewBox="0 0 16 16" fill="none"><path d="M8 1.8 3.2 3.8v3.9c0 3 2 5.6 4.8 6.4 2.8-.8 4.8-3.4 4.8-6.4V3.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 8.6v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
   search:'<svg viewBox="0 0 16 16" fill="none"><circle cx="7.2" cy="7.2" r="4.4" stroke="currentColor" stroke-width="1.4"/><path d="m10.6 10.6 2.8 2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
   ext:'<svg viewBox="0 0 16 16" fill="none"><path d="M6 2.6h4v2a1.4 1.4 0 0 0 2.8 0h.6v10.2H2.6V4.6h.6a1.4 1.4 0 0 0 2.8 0Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   autofill:'<svg viewBox="0 0 16 16" fill="none"><rect x="2.2" y="4" width="11.6" height="8" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
@@ -1232,6 +1233,55 @@ var UPDATES = [
         'Accounts, Google sign-in, cloud sync, an installer, automatic updates and macOS. No email address is published for Aviary yet'
       ]}
     ]},
+  /* Beta Prep 3 — 23 December 2026 (Grant: "do a proper integration to aviary"). Same shape as the two before it. */
+  { phase:5, prep:3, name:'Wally Secure Enclave, built in', when:'23 Dec 2026',
+    summary:'The third update on the way to Beta Build 1: Wally Secure Enclave, Grant’s own protector, is part of Aviary.',
+    short:'Harmful sites, look-alike names, pages that reach into your home, downloads in disguise and commands hidden on your clipboard are stopped, with the reason.',
+    unit:'changes',
+    milestones:[
+      {n:'1', t:'Wally Secure Enclave, built in', when:'23 Dec',
+       d:'Grant’s own protector is part of Aviary now, with a page of its own in Settings. Shields is for ads and trackers; this is for sites and requests that are trying to do harm. It is on from the start, each part has its own switch, and Safety Check looks at it too. Everything is checked on this computer, and nothing about what you open is sent anywhere. It cannot catch everything, and it never says a site is good: only what it stopped, and why.'},
+      {n:'2', t:'Harmful sites are stopped before they open', when:'23 Dec',
+       d:'Each address is checked before its page starts, and again at every step of a redirect. A site on a list of harmful sites, or with a name made to look like a well-known one, shows a panel in its place that names the site, the reason and who found it, with Go Back and Open Anyway. Opening one anyway lasts until you leave it; the shield in the toolbar can let a site through for good, and Settings lists those and takes them back.'},
+      {n:'3', t:'Pages cannot quietly reach into your home', when:'23 Dec',
+       d:'A page on the internet can ask your browser to talk to your router, your other devices, or a program on this computer, without you seeing it. Those requests are refused now, and so are parts loaded from harmful sites, while the page itself stays open. The shield counts them and says which. Typing your router’s address yourself still works, and so does signing in to an app on this computer.'},
+      {n:'4', t:'Downloads in disguise, and risky links', when:'23 Dec',
+       d:'Aviary asks before saving a program dressed as a document, a program sent without encryption, or anything from a listed site; the careful answer is the default, and nothing is saved without yours. A few kinds of link start a Windows tool instead of an app and are used on the web only to attack: those are refused even when clicked. Microsoft Defender SmartScreen still checks downloads as before.'},
+      {n:'5', t:'Commands hidden on your clipboard', when:'23 Dec',
+       d:'Some fake “I am not a robot” pages put a command on your clipboard and ask you to paste it into Windows. No website rule stops that, because the person does the pasting. When a page in Aviary copies such a command, Aviary takes it off again, says what it was, and offers to put it back. Only text copied by a page is looked at, never what you copy in other programs, and it is not saved.'},
+      {n:'6', t:'A list of harmful sites comes with Aviary', when:'23 Dec',
+       d:'Aviary carries a list of more than 390,000 sites reported for phishing, from the free Phishing.Database project, as it was on 23 December 2026. Nothing has to be downloaded or set up. A second list, of popular sites, keeps one bad page from blocking a whole well-known site. A newer Aviary brings newer lists.'},
+      {n:'7', t:'A stopped page is not contacted at all', when:'23 Dec',
+       d:'Found while testing this: when Aviary cancelled a page, the browser engine still sent that page’s one request a moment later, so the site learned that somebody came. It happened with the new checks, and with the warning Strict Shields has shown since Alpha as well. Both now answer that request inside Aviary, and a test server that writes down every visitor saw none.'}
+    ],
+    notes:[
+      {h:'About this update — 23 December 2026', items:[
+        '<b>Beta Prep 3 replaces Beta Prep 2 as the build you are on</b>, version 0.5.3. Beta Prep 2 (0.5.2, 21 November), Beta Prep 1 (0.5.1) and Alpha Build 5 (0.5.0) stay below under Earlier builds, unchanged',
+        'Everything in it was made and tested on 23 December 2026. More preps will follow on the way to Beta Build 1. Aviary is still unsigned'
+      ]},
+      {h:'What it checks — 23 December 2026', items:[
+        '<b>Addresses</b>, before a page opens and at each redirect: the list of harmful sites that comes with Aviary, and its own check for names made to look like a known one. A very popular site that appears on a list as a whole is not stopped; one harmful page on it still is',
+        '<b>Background requests</b>: harmful sites, your home network, this computer, and scripts sent without encryption to an encrypted page',
+        '<b>Downloads, links and copied commands</b>: only the clear cases. An ordinary program keeps the usual “opening downloaded programs” question'
+      ]},
+      {h:'Your choice comes first — 23 December 2026', items:[
+        '<b>Open Anyway</b> is for this tab, until you leave the site. <b>Let this site through</b>, in the shield’s popover, is for good, and Settings → Wally Secure Enclave takes it back',
+        'A page on a shared address, such as one on github.io, is let through on its own, never with the others there. A choice made in a private window is forgotten with the last private window'
+      ]},
+      {h:'What it cannot do — 23 December 2026', items:[
+        '<b>The list is as old as this version of Aviary</b>, and most harmful sites are too new for any list. Settings shows its date. Aviary does not download newer ones by itself yet',
+        '<b>Only Aviary is covered</b>, not other browsers and programs. The browser engine does not tell Aviary which network a site is in, or whether its name secretly leads into your home'
+      ]},
+      {h:'Privacy — 23 December 2026', items:[
+        '<b>The Privacy Policy, revision 23 December 2026</b>, describes what is checked, and where the sites you let through are kept'
+      ]},
+      {h:'Under the hood — 23 December 2026', items:[
+        '<b>Light</b>: the lists are read in the background after start-up, and an address is checked in well under a thousandth of a second'
+      ]},
+      {h:'Not in this update', items:[
+        'Accounts, Google sign-in, cloud sync, an installer, automatic updates and macOS. No email address is published for Aviary yet'
+      ]}
+    ]},
   { phase:6, name:'Testing 1',
     summary:'Alpha Build 5 again, made properly: everything alpha built, finished and installable — the first build meant to be lived in rather than looked at.',
     bits:['All of alpha, finished','More polish','The features alpha left out','Session restore','Crash reporting','An installer, and updates','Daily-driver testing']},
@@ -1445,6 +1495,23 @@ var SECTIONS = [
       {t:'Links and connections', group:'The rest of your protection', d:'Tracking taken off links, tracking redirects skipped, third-party cookies refused and secure connections first are all in Privacy and security.', ctl:{type:'goto', target:'privacy', label:'Privacy and security'}},
       {t:'Safety Check', d:'Every protection, Shields included, read back in one list with a button to fix anything that could be safer.', ctl:{type:'goto', target:'safety', label:'Run Safety Check'}},
       {t:'Block this element', d:'Point at anything on a page and hide it for good, the way uBlock Origin’s picker does.', phase:6, ctl:{type:'none'}}
+    ]},
+
+  /* Beta Prep 3 — Wally Secure Enclave, built in (Enclave.cs, MainWindow.Enclave.cs). Its own page because it is
+     not about ads: Shields is for what a site shows you, this is for what a site tries to do to you. */
+  { id:'enclave', icon:'enclave', name:'Wally Secure Enclave', title:'Wally Secure Enclave',
+    lede:'Stops sites and requests that are trying to do harm: fake sign-in pages, names made to look like a real one, pages that reach for your router, downloads in disguise and commands hidden on your clipboard. Shields is for ads and trackers; this is for the rest. All of it is checked on this computer, and nothing about what you open is sent anywhere. It cannot catch everything, so a page it lets through is not a promise.',
+    rows:[
+      {t:'Stop harmful sites', group:'What it checks', d:'Checks each address before it opens. A site on a list of harmful sites, or with a name made to look like a well-known one, shows a warning in its place, with the reason and a way to open it anyway. This is the main switch: off, nothing on this page works.', ctl:{type:'toggle', key:'enclave', value:true}},
+      {t:'Stop what pages load in the background', d:'A page can load parts from harmful sites, or quietly reach for your router and other devices at home. Those are refused while the page itself stays open. The shield in the toolbar shows when it happened. A site that talks to a program on this computer on purpose may need to be let through there.', ctl:{type:'toggle', key:'enclaveBackground', value:true}},
+      {t:'Check downloads', d:'Asks before saving a file that is not what its name says (a program dressed as a PDF), a program sent without encryption, or anything from a listed site. Microsoft Defender SmartScreen still checks every download as well.', ctl:{type:'toggle', key:'enclaveDownloads', value:true}},
+      {t:'Check commands that pages copy', d:'Some fake “I am not a robot” pages put a hidden command on your clipboard and ask you to paste it into Windows. When a page in Aviary does that, the command is taken off again, and you can put it back. Only text copied from a page is looked at, never what you copy in other programs.', ctl:{type:'toggle', key:'enclaveCopies', value:true}},
+
+      {t:'Stopped since Aviary opened', group:'What it did', d:'<span id="enccounts">Counting…</span>', ctl:{type:'none'}},
+      {t:'Sites you let through', d:'These are not checked, and neither is what they load. Letting a page on a shared address through never lets the others on it through.', more:'encsites', ctl:{type:'button', cmd:'enclaveStopAllowingAll', label:'Check all again', danger:true}},
+
+      {t:'The list of harmful sites', group:'What it knows', d:'<span id="enclists">Reading…</span>', more:'enclists', ctl:{type:'none'}},
+      {t:'What it cannot do', d:'It checks Aviary, not your other browsers and programs. It cannot see which network a site is in, or whether a name secretly leads into your home, and most harmful sites are too new to be on any list.', ctl:{type:'none'}}
     ]},
 
   { id:'privacy', icon:'privacy', name:'Privacy and security', title:'Privacy and security',
@@ -2073,6 +2140,8 @@ var MORE = {
   lists: '<details class="more"><summary>What the lists are, and whose they are</summary>' +
          '<div class="more__body" id="listsbox"></div></details>',
   shieldsites: '<div class="sitedata" id="shieldsites" hidden></div>',
+  encsites: '<div class="sitedata" id="encsites" hidden></div>',
+  enclists: '<details class="more"><summary>Where it comes from</summary><div class="more__body" id="encbox"></div></details>',
   /* Every shortcut, from the one table the browser itself reads (M4.5). */
   keys: '<details class="more"><summary>Show every shortcut</summary>' +
         '<div class="more__body"><div class="keys" id="keylist"></div></div></details>',
@@ -2559,6 +2628,73 @@ function shieldsWatch(){
 nav.addEventListener('click', function(){ setTimeout(shieldsWatch, 0); });
 setTimeout(shieldsWatch, 0);
 
+/* ── Wally Secure Enclave (Beta Prep 3): the same, for its own page ────────── */
+function enclaveWatch(){
+  var pane = document.getElementById('pane-enclave');
+  if (pane && pane.classList.contains('on')) { post({type:'command', name:'enclaveStatus'}); }
+}
+nav.addEventListener('click', function(){ setTimeout(enclaveWatch, 0); });
+setTimeout(enclaveWatch, 0);
+
+/* List names come from files and site names from browsing: every one of them goes in as text. */
+window.__aviaryEnclave = function(d){
+  function say(id, text){ var el = document.getElementById(id); if (el) { el.textContent = text; } }
+  function some(n, one, many){ return num(n) + ' ' + (n === 1 ? one : many); }
+  ['enclaveBackground','enclaveDownloads','enclaveCopies'].forEach(function(key){
+    var sw = document.querySelector('.sw[data-key="' + key + '"]');
+    if (sw) { sw.style.opacity = d.on ? '' : '.45'; }
+  });
+
+  var c = d.counts, did = [];
+  if (c.site) { did.push(some(c.site, 'site', 'sites')); }
+  if (c.background) { did.push(some(c.background, 'background request', 'background requests')); }
+  if (c.download) { did.push(some(c.download, 'download held back', 'downloads held back')); }
+  if (c.link) { did.push(some(c.link, 'link', 'links')); }
+  if (c.copy) { did.push(some(c.copy, 'copied command', 'copied commands')); }
+  say('enccounts', (did.length ? did.join(', ') : 'Nothing yet') + '. This is not saved: it starts again each time Aviary does.');
+
+  var lists = d.lists || [], known = 0;
+  lists.forEach(function(l){ if (l.harmful) { known += l.sites; } });
+  say('enclists', !d.on ? 'Not read while the main switch is off.'
+    : known ? some(known, 'site', 'sites') + ' reported for phishing. The list came with this version of Aviary, and a newer version brings a newer one.'
+    : 'The list could not be read, so only the other checks are working: names that look like a known one, disguised downloads, copied commands and pages reaching into your home.');
+  var box = document.getElementById('encbox');
+  if (box) {
+    box.textContent = '';
+    if (!lists.length) { box.textContent = 'None at the moment.'; }
+    var ul = document.createElement('ul');
+    lists.forEach(function(l){
+      var li = document.createElement('li'), b = document.createElement('b'), small = document.createElement('small');
+      b.textContent = l.name; li.appendChild(b);
+      li.appendChild(document.createTextNode(' — ' + some(l.sites, l.harmful ? 'site' : 'popular site', l.harmful ? 'sites' : 'popular sites') + ', from ' + l.date + '.' + (l.harmful ? '' : ' It stops nothing: it keeps one bad page from blocking a whole well-known site.')));
+      small.textContent = l.credit; li.appendChild(small);
+      ul.appendChild(li);
+    });
+    if (lists.length) { box.appendChild(ul); }
+  }
+
+  var sites = document.getElementById('encsites'), all = document.querySelector('.btn[data-cmd="enclaveStopAllowingAll"]');
+  if (all) { all.disabled = !d.allowed.length; }
+  if (!sites) { return; }
+  sites.hidden = false;
+  sites.textContent = '';
+  if (!d.allowed.length) {
+    var none = document.createElement('div');
+    none.className = 'sd__empty'; none.textContent = 'None. Every site is checked.';
+    sites.appendChild(none);
+  }
+  d.allowed.forEach(function(site){
+    var row = document.createElement('div'), name = document.createElement('b'), undo = document.createElement('button');
+    row.className = 'sd';
+    name.textContent = site;
+    undo.textContent = 'Check it again';
+    undo.setAttribute('aria-label', 'Check ' + site + ' again');
+    undo.setAttribute('data-enclave-site', site);
+    row.appendChild(name); row.appendChild(undo);
+    sites.appendChild(row);
+  });
+};
+
 /* ── Every keyboard shortcut (M4.5) ──────────────────────────────────── */
 /* The same list the browser itself acts on: MainWindow's accelerators and the page-side MAP in
    BrowserTab.cs, which is why a shortcut works on a website too. Kept in this order on purpose -
@@ -2943,6 +3079,13 @@ main.addEventListener('click', function(e){
     if (seg) { seg.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed','false'); }); }
     modeBtn.setAttribute('aria-pressed','true');
     post({type:'command', name:'shieldsSiteMode', arg: modeBtn.getAttribute('data-site-mode')});
+    return;
+  }
+
+  var enclaveSite = e.target.closest('button[data-enclave-site]');
+  if (enclaveSite){
+    enclaveSite.disabled = true;
+    post({type:'command', name:'enclaveStopAllowing', arg: enclaveSite.getAttribute('data-enclave-site')});
     return;
   }
 

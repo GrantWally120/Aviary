@@ -27,6 +27,11 @@ internal sealed class TabNotice
 
     /// <summary>The site Strict stopped, for Open Anyway.</summary>
     public string? BlockedUrl { get; init; }
+
+    /// <summary>
+    /// Beta Prep 3: BlockedUrl was stopped by Wally Secure Enclave, not by Shields. Its button opens the site in this tab.
+    /// </summary>
+    public bool Enclave { get; init; }
 }
 
 /// <summary>
@@ -153,9 +158,17 @@ public sealed partial class MainWindow
 
         if (notice.BlockedUrl is { } blocked)
         {
-            DiagUi("site-blocked-open-anyway");
+            DiagUi(notice.Enclave ? "enclave-open-anyway" : "site-blocked-open-anyway");
             ClearNotice(tab);
-            tab.OpenBlockedSite(blocked);
+            if (notice.Enclave)
+            {
+                tab.OpenStoppedSite(blocked);
+            }
+            else
+            {
+                tab.OpenBlockedSite(blocked);
+            }
+
             return;
         }
 

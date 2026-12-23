@@ -1,0 +1,18 @@
+{
+  "lists": [
+    {
+      "id": "phishing-database",
+      "file": "phishing-database.txt.gz",
+      "taken": "2026-12-23",
+      "bytes": 11049369,
+      "sha256": "2aefa2ef28ae5fa71c6d1b6ee05e4476eebae515a770c3ae6130d3b4e0e4319c"
+    },
+    {
+      "id": "popular-sites",
+      "file": "popular-sites.txt.gz",
+      "taken": "2026-12-23",
+      "bytes": 1418401,
+      "sha256": "9ca314120a28c25ea2dde200c0d6a9c0c149248127a18c669c1e96da164fc61b"
+    }
+  ]
+}

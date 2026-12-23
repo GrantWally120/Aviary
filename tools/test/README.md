@@ -1,5 +1,18 @@
 # Aviary test kit
 
+## Beta Prep 3 checks — 23 December 2026
+
+| Check | What it does |
+|---|---|
+| `enclave-test.ps1 [-Part Pages\|Settings\|Copy] [-Port 9340] [-SitePort 8651]` | **Wally Secure Enclave in a real window on a made-up internet** (`enclave-site.js`): every name leads to this computer, and the server writes down every visitor, so "stopped" also means "never contacted". The parts can run at the same time on different ports. `Copy` uses the real clipboard, so it runs only while nobody is at the PC, and puts plain text back. Pictures go to `.artifact/enclave-shots`. |
+| `security/BetaPrep3Checks.cs` (part of the security harness) | Checks of the rules from the shipping source, with small made-up lists, and of the two lists that ship: whole, dated, credited, and stopping none of the 20,000 most visited sites. Two of them look for words Aviary must never use here: that a site is safe, or that a separate app is involved. |
+| `dotnet run --project tools/test/security/SecurityHarness.csproj -c Release -- enclave-real` | Speed, memory and false alarms with the lists that ship with Aviary. `enclave-pause Normal whole` (or `background`, `none`) measures how long reading them and tidying up make the rest of Aviary stand still. |
+| `node tools/enclave/lists.mjs --check` | The two shipped lists are whole and are what `lists.json` says. Without `--check` it makes them from files already downloaded; it downloads nothing. |
+| `node tools/enclave/sync.mjs --check` | The copied rules are whole and equal to their originals. Without `--check` it copies them again. |
+| `AVIARY_TEST_ENCLAVE_DIR`, `AVIARY_TEST_ENCLAVE_COPY` | Another folder of lists in place of the shipped one, and a harmless phrase to treat as a disguised command. Honoured only with a scratch `AVIARY_PROFILE_DIR`. |
+
+A folder made with `dotnet build -o` does not start (its window layout is missing): use the `dotnet publish` line under "Build a test copy".
+
 ## Beta Prep 2 checks — 21 November 2026
 
 **Every test launcher answers the "I agree" screen.** From Beta Prep 2 Aviary shows its Terms of Use before a profile's first tab,
@@ -13,7 +26,7 @@ starts Aviary itself must do the same, or it will wait at the screen with no eng
 | `terms-gate-test.ps1 [-Exe <path>] [-Port 9471]` | **The "I agree" screen on real fresh profiles**, answered through UI Automation (`launch-quiet.ps1 -ShowTerms` leaves it up). The screen appears with its short version and both documents; while it is up the DevTools port does not answer (no engine, no tab); "I agree" makes the first tab and writes the revision and the day; the Start Page's one-time note; Settings → Legal draws all three documents; the next launch is not asked; "Quit Aviary" closes Aviary and records nothing. **18 checks.** No desktop input. |
 | `security/BetaPrep2Checks.cs` (part of the security harness) | 52 checks from the shipping sources: which links `BounceTracking` goes straight through and which it must leave alone (an ordinary search, a same-site destination, `javascript:`, a link-scanning service, a look-alike host); that `TERMS.md`, `COPYRIGHT.md` and `PRIVACY.md` match the text Settings shows; that the policy describes what the update added; `TermsGate` (an older revision is not this one, the test hook needs a scratch profile, the note is due once); Bird News summaries and that topics are off until switched on. |
 | `dotnet run --project tools/test/security/SecurityHarness.csproj -c Release -- write-legal` | Writes `PRIVACY.md`, `TERMS.md` and `COPYRIGHT.md` at the repository root from `PrivacyPolicy.cs` and `LegalTexts.cs`. Never type them by hand. (`-- terms`, `-- copyright` and `-- policy` print one each.) |
-| `release-state-test.js` | Now 21 checks: Beta Prep 2 after a finished Beta Prep 1, nine changes dated 21 Nov matching the landing page, **the Privacy Policy read against the version being built**, the published Terms at the revision the app asks people to agree to, and the look called Prism 2 wherever people read it. |
+| `release-state-test.js` | Now 25 checks (21 at Beta Prep 2): Beta Prep 2 after a finished Beta Prep 1, nine changes dated 21 Nov matching the landing page, **the Privacy Policy read against the version being built**, the published Terms at the revision the app asks people to agree to, and the look called Prism 2 wherever people read it. |
 | `cdp.js key` | Knows `Enter`, `ArrowDown` and `ArrowUp` now (the Start Page search bar's list). |
 
 Scripts that seed or pick a look say `Prism 2` (`fullscreen-bench.ps1`, `motion-session.ps1`, `tabstrip-overlap.ps1`); a seeded

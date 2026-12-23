@@ -178,6 +178,9 @@ internal sealed partial class BrowserTab
 
     private bool DownloadStartedSince(long navStart) => navStart != 0 && _downloadStartedAt >= navStart;
 
+    /// <summary>The navigation ended, but nothing failed: it became a download, or it was a link for another program.</summary>
+    private bool BecameSomethingElse(long navStart) => DownloadStartedSince(navStart) || (navStart != 0 && _linkForAnotherProgramAt >= navStart);
+
     // ── diagnostics: the navigation in flight, and requests awaiting their response ──
 
     private ulong _navId;
@@ -508,6 +511,13 @@ internal sealed partial class BrowserTab
 
     private void Decide(CoreWebView2WebResourceRequestedEventArgs args, string uri)
     {
+        // Beta Prep 3: the engine still sends for a page whose navigation was cancelled (measured). Answered here, it never leaves.
+        if (_environment is not null && CancelledPage(uri, args.ResourceContext))
+        {
+            args.Response = _environment.CreateWebResourceResponse(null, 204, "Stopped by Aviary", string.Empty);
+            return;
+        }
+
         // Timed for diagnostics' blocker-cost figure. GetTimestamp is a few nanoseconds;
         // FilterCost returns at once while collection is off.
         long matchStart = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -516,6 +526,24 @@ internal sealed partial class BrowserTab
         long matchTicks = System.Diagnostics.Stopwatch.GetTimestamp() - matchStart;
         Diagnostics.FilterCost(matchTicks);
         LiveStats.NoteBlocker(matchTicks);
+
+        // Beta Prep 3: what Shields lets through can still be trying to do harm. Answered the same way as a tracker,
+        // but counted apart: these are not ads.
+        if (verdict is null && _environment is not null && EnclaveVerdict(uri, args.ResourceContext) is { } harmful)
+        {
+            args.Response = args.ResourceContext == CoreWebView2WebResourceContext.Document
+                ? _environment.CreateWebResourceResponse(null, 204, "Stopped by Aviary", string.Empty)
+                : _environment.CreateWebResourceResponse(null, 403, "Stopped by Aviary", string.Empty);
+            CountEnclaveOnPage(harmful);
+            QueueCollapse(uri, args.ResourceContext);
+            if (Records)
+            {
+                Diagnostics.Blocked(Id, uri, harmful.Rule, args.ResourceContext.ToString(), Url, harmful.By);
+                NoteRequestLeft(args.Request.Method, uri, args.ResourceContext, harmful.Rule);
+            }
+
+            return;
+        }
 
         if (verdict is not { } stop || _environment is null)
         {
@@ -842,11 +870,25 @@ internal sealed partial class BrowserTab
             args.Handled = true;
             _downloadStartedAt = System.Diagnostics.Stopwatch.GetTimestamp();
 
+            // Beta Prep 3: a file in disguise, or from a site on a harmful list. It waits, engine-side, for an answer;
+            // no answer, or another question already on screen, means it is not saved.
+            if (Enclave.CheckDownload(args.ResultFilePath ?? string.Empty, args.DownloadOperation.Uri ?? string.Empty, IsPrivate) is { } risky)
+            {
+                deferral = args.GetDeferral();
+                Enclave.Count("download");
+                string file = System.IO.Path.GetFileName(args.ResultFilePath ?? string.Empty);
+                if (AskAboutDownload is not { } answer || !await answer(this, file, risky))
+                {
+                    args.Cancel = true;
+                    return;
+                }
+            }
+
             // M5 stage 2: the download waits, engine-side, while Windows' Save window asks where it
             // goes. Cancel there is a download that never happens - no row, no file.
             if (AppSettings.GetBool("askDownload") && AskWhereToSave is { } ask)
             {
-                deferral = args.GetDeferral();
+                deferral ??= args.GetDeferral();
                 string? chosen = await ask(args.ResultFilePath ?? string.Empty);
                 if (chosen is null)
                 {
@@ -1795,6 +1837,7 @@ internal sealed partial class BrowserTab
     private void OnNavigationStarting(CoreWebView2 sender, CoreWebView2NavigationStartingEventArgs args)
     {
         if (!args.IsRedirected) _certificateFailureStatus = null;
+        EnclaveNoteWhoAsked(args);   // Beta Prep 3: before the privacy step below forgets it
         // M7 Quik: a website before the Start Page had even appeared - its Shields scripts go now, not later.
         if (args.Uri.StartsWith("http", StringComparison.OrdinalIgnoreCase))
         {
@@ -1816,6 +1859,14 @@ internal sealed partial class BrowserTab
         // re-issued, and the replacement comes back through this handler on its own.
         if (MaybeRewriteNavigation(sender, args))
         {
+            _enclaveReissued = true;
+            return;
+        }
+
+        // Beta Prep 3, Wally Secure Enclave: a site that is trying to do harm never opens (BrowserTab.Enclave.cs).
+        // Before Shields, whose state would otherwise already have moved to a page that will not load.
+        if (EnclaveOnNavigationStarting(args))
+        {
             return;
         }
 
@@ -1825,6 +1876,8 @@ internal sealed partial class BrowserTab
         {
             return;
         }
+
+        EnclaveOnPageStarting(args);
 
         // A navigation of this tab's own is under way: whatever panel it had is over (bug 65).
         // After the Shields check, so Strict's warning — raised in there — is not cleared by the
@@ -1876,6 +1929,7 @@ internal sealed partial class BrowserTab
             }
 
             _prevUriInNavigation = args.Uri;
+            NoteLinkForAnotherProgram(args.Uri);
 
             // The replacement HTTPS attempt has started: remember its id, and give it a
             // deadline — a server that silently drops port 443 would otherwise hang for
@@ -1987,12 +2041,12 @@ internal sealed partial class BrowserTab
     {
         try
         {
-            if (!DownloadStartedSince(navStart))
+            if (!BecameSomethingElse(navStart))
             {
                 await Task.Delay(DownloadGraceMs);
             }
 
-            if (DownloadStartedSince(navStart) || _navId != navId || !IsReady)
+            if (BecameSomethingElse(navStart) || _navId != navId || !IsReady)
             {
                 return;
             }
@@ -2246,6 +2300,12 @@ internal sealed partial class BrowserTab
             // Ctrl+click, a middle-click — always opens, which is the distinction the
             // setting's description promises.
             if (!args.IsUserInitiated && AppSettings.GetBool("popups"))
+            {
+                return;
+            }
+
+            // Beta Prep 3: a new tab does not know who opened it, so a page reaching for something at home is asked about here.
+            if (EnclaveStopsNewWindow(args.Uri))
             {
                 return;
             }
